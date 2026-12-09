@@ -1,6 +1,6 @@
 import streamlit as st
+from pathlib import Path
 import random
-import inspect
 
 st.set_page_config(
     page_title="Purgatorio · Ascenso Misterioso",
@@ -10,7 +10,25 @@ st.set_page_config(
 )
 
 # ============================================================
-#  ESTILO · Dark Fantasy Visual Novel
+#  RUTAS DE IMÁGENES (están en la raíz del repo)
+# ============================================================
+BASE_DIR = Path(__file__).parent
+
+IMG = {
+    "dante": BASE_DIR / "dante2.jpg",
+    "virgilio": BASE_DIR / "virgilio2.jpg",
+    "beatriz": BASE_DIR / "beatriz2.jpg",
+    "fondo": BASE_DIR / "purgatorio2.jpg",
+    "panorama": BASE_DIR / "panorama.jpg",
+}
+
+def mostrar_imagen(clave, width=None):
+    ruta = IMG.get(clave)
+    if ruta and ruta.exists():
+        st.image(str(ruta), use_container_width=True if width is None else False, width=width)
+
+# ============================================================
+#  ESTILO · Dark Fantasy
 # ============================================================
 CSS = """
 <style>
@@ -20,106 +38,93 @@ CSS = """
     background: radial-gradient(ellipse at 30% 10%, #1a1028 0%, #0b0812 65%);
     color: #e8dcc8;
 }
-
 .block-container {
-    max-width: 840px;
-    padding-top: 1.4rem;
-    padding-bottom: 4.5rem;
+    max-width: 860px;
+    padding-top: 1.3rem;
+    padding-bottom: 4rem;
 }
-
 h1, h2, h3 {
     font-family: 'Cinzel', serif !important;
     color: #e8c97a !important;
     letter-spacing: 0.05em;
 }
-
 .vn-box {
     background: linear-gradient(160deg, #1e1628 0%, #14101c 100%);
     border: 1px solid #6b4e2e;
     border-radius: 10px;
-    padding: 1.5rem 1.7rem;
-    margin: 0.9rem 0;
-    box-shadow: 0 0 35px rgba(0,0,0,0.55), inset 0 0 50px rgba(80,40,110,0.12);
+    padding: 1.45rem 1.6rem;
+    margin: 0.85rem 0;
+    box-shadow: 0 0 30px rgba(0,0,0,0.5), inset 0 0 40px rgba(80,40,110,0.12);
 }
-
 .vn-box p {
     font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: 1.15rem;
-    line-height: 1.75;
+    font-size: 1.13rem;
+    line-height: 1.7;
     color: #e8dcc8;
-    margin: 0.45rem 0;
+    margin: 0.4rem 0;
 }
-
 .narrator { color: #c9b89a !important; font-style: italic; }
 .speaker  { color: #f0d78a !important; font-weight: 600; }
 .latin {
     text-align: center;
     font-family: 'Cormorant Garamond', serif;
     font-style: italic;
-    font-size: 1.22rem;
+    font-size: 1.2rem;
     color: #e0b95f;
-    margin: 0.7rem 0 0.15rem 0;
+    margin: 0.6rem 0 0.1rem 0;
 }
 .trad {
     text-align: center;
-    font-size: 0.88rem;
+    font-size: 0.87rem;
     color: #a8906a;
-    margin-bottom: 0.4rem;
 }
-
 div.stButton > button {
     font-family: 'Cinzel', serif;
     background: linear-gradient(180deg, #3a2a18, #241a0e);
     border: 1px solid #8a6a33;
     color: #f0d59a;
     border-radius: 6px;
-    padding: 0.65rem 1rem;
-    transition: all 0.18s;
+    padding: 0.62rem 1rem;
 }
 div.stButton > button:hover {
     border-color: #e0b95f;
-    box-shadow: 0 0 16px rgba(224,185,95,0.3);
+    box-shadow: 0 0 14px rgba(224,185,95,0.3);
     color: #fff3d0;
 }
-
 .atributo {
     font-family: 'Cinzel', serif;
     color: #c9a860;
     letter-spacing: 0.1em;
-    font-size: 0.84rem;
+    font-size: 0.83rem;
 }
 .cifra {
     font-family: 'Cinzel', serif;
     color: #f0d59a;
-    font-size: 0.95rem;
 }
-
 .marcas {
     text-align: center;
     font-family: 'Cinzel', serif;
-    font-size: 1.3rem;
-    letter-spacing: 0.45em;
-    margin: 0.35rem 0 0.15rem 0;
+    font-size: 1.28rem;
+    letter-spacing: 0.42em;
+    margin: 0.3rem 0 0.1rem 0;
 }
-.marca-p { color: #e0b95f; text-shadow: 0 0 9px rgba(224,185,95,0.55); }
+.marca-p { color: #e0b95f; text-shadow: 0 0 8px rgba(224,185,95,0.5); }
 .marca-borrada { color: #3a2f1c; }
 .marcas-leyenda {
     text-align: center;
     color: #a08a63;
-    letter-spacing: 0.15em;
-    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    font-size: 0.71rem;
     font-family: 'Cinzel', serif;
 }
-
 .racha {
     text-align: center;
     color: #f0d59a;
     font-family: 'Cinzel', serif;
-    letter-spacing: 0.18em;
-    font-size: 0.78rem;
-    margin: 0.25rem 0;
+    letter-spacing: 0.16em;
+    font-size: 0.76rem;
+    margin: 0.2rem 0;
 }
-
 #MainMenu, footer, header { visibility: hidden; }
 </style>
 """
@@ -246,7 +251,7 @@ TERRAZAS = [
     {
         "titulo": "IV · Cuarta terraza: la Pereza (Acedia)",
         "virtud": "Fervor",
-        "escena": "Las almas perezosas corren sin descanso gritando ejemplos de fervor. Quien fue lento en el amor, ahora no puede detenerse.",
+        "escena": "Las almas perezosas corren sin descanso gritando ejemplos de fervor.",
         "virgilio": "«El amor es la semilla de toda virtud y también de todo pecado. Esta terraza cura el amor flojo.»",
         "latin": "Beati qui lugent",
         "trad": "Bienaventurados los que lloran",
@@ -259,14 +264,14 @@ TERRAZAS = [
         ],
         "correcta": 1,
         "exito": "«Quien vigila su corazón no se duerme en el camino.»",
-        "explicacion": "La acedia es una forma de depresión espiritual debida a la relajación de la ascesis y la falta de custodia del corazón (CIC 2733).",
+        "explicacion": "La acedia es una forma de depresión espiritual debida a la relajación de la ascesis (CIC 2733).",
         "encuentro": {
             "texto": "Un alma jadeante se detiene: «No puedo seguir. Ve tú; yo me quedo aquí.»",
             "opciones": [
                 {"label": "Animarla y correr junto a ella un trecho", "pur": -7, "esp": 11, "caridad": True,
                  "resultado": "Corres a su lado hasta que recobra el aliento. Tu propio paso se vuelve más ligero.",
                  "reflexion": "El fervor se contagia (Heb 10,24)."},
-                {"label": "Seguir tu ritmo: cada uno tiene su carrera", "pur": 5, "esp": -5, "caridad": False,
+                {"label": "Seguir tu ritmo", "pur": 5, "esp": -5, "caridad": False,
                  "resultado": "Sigues subiendo. Oyes sus pasos detenerse tras de ti.",
                  "reflexion": "Nadie sube del todo solo."}
             ]
@@ -275,7 +280,7 @@ TERRAZAS = [
     {
         "titulo": "V · Quinta terraza: la Avaricia",
         "virtud": "Desprendimiento",
-        "escena": "Las almas yacen boca abajo, pegadas al polvo. Quien miró solo a la tierra ya no puede alzar los ojos.",
+        "escena": "Las almas yacen boca abajo, pegadas al polvo.",
         "virgilio": "«Lloran su apego al oro. La tierra que amaron les pesa.»",
         "latin": "Beati qui sitiunt iustitiam",
         "trad": "Bienaventurados los que tienen sed de justicia",
@@ -307,7 +312,7 @@ TERRAZAS = [
         ],
         "correcta": 2,
         "exito": "«Gozar con medida es alabar al Creador.»",
-        "explicacion": "La comida y la bebida son dones. El pecado es el apetito desordenado. La templanza procura el equilibrio (CIC 1809).",
+        "explicacion": "La comida y la bebida son dones. El pecado es el apetito desordenado (CIC 1809).",
         "encuentro": None
     },
     {
@@ -326,7 +331,7 @@ TERRAZAS = [
         ],
         "correcta": 1,
         "exito": "«Un corazón limpio ve a Dios. Atraviesa el fuego.»",
-        "explicacion": "La lujuria es el deseo desordenado del placer venéreo aislado de su sentido (CIC 2351). La castidad integra la sexualidad en la persona (CIC 2337).",
+        "explicacion": "La lujuria es el deseo desordenado del placer venéreo (CIC 2351). La castidad integra la sexualidad en la persona (CIC 2337).",
         "encuentro": {
             "texto": "El fuego ruge. Tu cuerpo tiembla. Virgilio te mira en silencio.",
             "opciones": [
@@ -334,7 +339,7 @@ TERRAZAS = [
                  "resultado": "Das el paso. El fuego no te consume, pero el miedo te quema primero.",
                  "reflexion": "La confianza no suprime el miedo: lo atraviesa."},
                 {"label": "Detenerte a rezar un instante antes de cruzar", "pur": -4, "esp": 10, "caridad": False,
-                 "resultado": "Rezas. Tu miedo se vuelve más pequeño que el fuego. Ganas serenidad.",
+                 "resultado": "Rezas. Tu miedo se vuelve más pequeño que el fuego.",
                  "reflexion": "La oración fortalece al que va a afrontar una prueba (Mt 26,41)."}
             ]
         }
@@ -350,7 +355,7 @@ DEFAULTS = {
     "purificacion": 0,
     "esperanza": 100,
     "indice": 0,
-    "fase": "pregunta",          # encuentro | encuentro_res | pregunta | resultado
+    "fase": "pregunta",
     "resultado": None,
     "enc_resultado": None,
     "aciertos": 0,
@@ -407,12 +412,8 @@ def barra():
     estado = "YA OFRECIDO" if s.sufragio_usado else "DISPONIBLE"
     st.markdown(f"<div class='racha'>🙏 SUFRAGIO {estado}</div>", unsafe_allow_html=True)
 
-def boton(label, key=None, primario=False, on_click=None, args=None):
-    kwargs = {"use_container_width": True, "type": "primary" if primario else "secondary"}
-    if key: kwargs["key"] = key
-    if on_click: kwargs["on_click"] = on_click
-    if args: kwargs["args"] = args
-    return st.button(label, **kwargs)
+def boton(label, key=None, primario=False):
+    return st.button(label, key=key, use_container_width=True, type="primary" if primario else "secondary")
 
 def panel_sufragio():
     s = st.session_state
@@ -428,8 +429,11 @@ def panel_sufragio():
 #  PANTALLAS
 # ============================================================
 def pantalla_inicio():
-    st.markdown("<h1 style='text-align:center; margin-bottom:0.2rem;'>PURGATORIO</h1>", unsafe_allow_html=True)
-    st.markdown("<p style='text-align:center; color:#a8906a; letter-spacing:0.22em; font-size:0.95rem;'>ASCENSO MISTERIOSO · CATEQUESIS VIVA</p>", unsafe_allow_html=True)
+    st.markdown("<h1 style='text-align:center; margin-bottom:0.15rem;'>PURGATORIO</h1>", unsafe_allow_html=True)
+    st.markdown("<p style='text-align:center; color:#a8906a; letter-spacing:0.2em; font-size:0.93rem;'>ASCENSO MISTERIOSO · CATEQUESIS VIVA</p>", unsafe_allow_html=True)
+
+    # Imagen de fondo del monte
+    mostrar_imagen("fondo")
 
     st.markdown("""
     <div class="vn-box">
@@ -442,9 +446,10 @@ def pantalla_inicio():
     cols = st.columns(3)
     for i, (key, p) in enumerate(PERSONAJES.items()):
         with cols[i]:
+            mostrar_imagen(key)
             st.markdown(f"### {p['nombre']}")
             st.caption(p["titulo"])
-            if boton(f"Elegir", key=f"sel_{key}"):
+            if boton("Elegir", key=f"sel_{key}"):
                 st.session_state.personaje = key
                 st.session_state.purificacion = p["pur"]
                 st.session_state.esperanza = p["esp"]
@@ -453,6 +458,10 @@ def pantalla_inicio():
 
 def pantalla_intro():
     p = PERSONAJES[st.session_state.personaje]
+    key = st.session_state.personaje
+
+    mostrar_imagen(key)
+
     st.markdown(f"<h2 style='text-align:center;'>{p['nombre']}</h2>", unsafe_allow_html=True)
     st.markdown(f"""
     <div class="vn-box">
@@ -477,7 +486,7 @@ def pantalla_ascension():
     t = TERRAZAS[idx]
     barra()
 
-    st.markdown(f"<p style='text-align:center; letter-spacing:0.2em; color:#a08a63; font-size:0.82rem;'>TERRAZA {idx+1} DE 7</p>", unsafe_allow_html=True)
+    st.markdown(f"<p style='text-align:center; letter-spacing:0.18em; color:#a08a63; font-size:0.8rem;'>TERRAZA {idx+1} DE 7</p>", unsafe_allow_html=True)
 
     # ---------- ENCUENTRO ----------
     if s.fase == "encuentro" and t.get("encuentro"):
@@ -522,10 +531,10 @@ def pantalla_ascension():
         <div class="vn-box">
             <p class="speaker">{t['titulo']}</p>
             <p class="narrator">{t['escena']}</p>
-            <p style="font-size:0.85rem; color:#b89a6a; letter-spacing:0.1em;">VIRTUD QUE SANA: {t['virtud'].upper()}</p>
+            <p style="font-size:0.84rem; color:#b89a6a; letter-spacing:0.1em;">VIRTUD QUE SANA: {t['virtud'].upper()}</p>
             <p class="speaker">Virgilio:</p>
             <p>{t['virgilio']}</p>
-            <p style="margin-top:0.8rem;">{t['pregunta']}</p>
+            <p style="margin-top:0.7rem;">{t['pregunta']}</p>
         </div>
         """, unsafe_allow_html=True)
 
@@ -604,6 +613,9 @@ def pantalla_juicio():
     s = st.session_state
     barra()
 
+    # Imagen final
+    mostrar_imagen("panorama")
+
     pur = s.purificacion
     esp = s.esperanza
     aciertos = s.aciertos
@@ -618,7 +630,6 @@ def pantalla_juicio():
         mensaje = ("La esperanza se apagó. Virgilio baja la mirada: «No esta vez. "
                    "Te quedarás aquí, purificándote, hasta que tu alma esté lista. "
                    "Recuerda: nadie se pierde en este monte.»")
-        clase = "fallo"
     elif aciertos == 7:
         titulo = "Liberado con gloria"
         mensaje = ("Las siete marcas se han borrado. Las estrellas descienden. "
@@ -636,7 +647,7 @@ def pantalla_juicio():
     st.markdown(f"""
     <div class="vn-box">
         <h3 style="text-align:center;">{titulo}</h3>
-        <p style="text-align:center; font-size:1.12rem; line-height:1.7;">{mensaje}</p>
+        <p style="text-align:center; font-size:1.1rem; line-height:1.65;">{mensaje}</p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -650,10 +661,10 @@ def pantalla_juicio():
                 color, signo = "#c9a8e0", "✦"
             else:
                 color, signo = "#e0b95f", "🙏"
-            filas += f"<p style='color:{color}; margin:0.18rem 0;'>{signo} &nbsp;{h['txt']}</p>"
+            filas += f"<p style='color:{color}; margin:0.16rem 0;'>{signo} &nbsp;{h['txt']}</p>"
         st.markdown(f"""
         <div class="vn-box">
-            <p style="text-align:center; letter-spacing:0.15em;">ACTAS DEL ASCENSO</p>
+            <p style="text-align:center; letter-spacing:0.14em;">ACTAS DEL ASCENSO</p>
             {filas}
         </div>
         """, unsafe_allow_html=True)
